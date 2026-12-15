@@ -1,0 +1,22 @@
+<resources>
+    <color name="colorPrimary">#2E6B4F</color>
+    <color name="colorPrimaryDark">#1F4D38</color>
+    <color name="colorAccent">#4CAF7A</color>
+
+    <color name="widget_bg">#F7FAF8</color>
+    <color name="widget_header_bg">#2E6B4F</color>
+    <color name="widget_header_text">#FFFFFF</color>
+    <color name="widget_text_primary">#1C2B22</color>
+    <color name="widget_text_secondary">#5A6B61</color>
+    <color name="widget_accent">#2E6B4F</color>
+    <color name="widget_divider">#D7E5DC</color>
+
+    <color name="lesson_current_bg">#DCEFE4</color>
+    <color name="lesson_normal_bg">#00FFFFFF</color>
+    <color name="break_bg">#F0F4F2</color>
+    <color name="break_current_bg">#FFF3D6</color>
+    <color name="status_bg">#EAF5EF</color>
+    <color name="status_text">#1F5C3E</color>
+    <color name="empty_text">#6A6A6A</color>
+    <color name="white">#FFFFFF</color>
+</resources>
