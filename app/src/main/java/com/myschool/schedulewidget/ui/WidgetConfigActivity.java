@@ -72,6 +72,15 @@ public class WidgetConfigActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String[]> openDocumentLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onDocumentPicked);
 
+    private final ActivityResultLauncher<Intent> webImportLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    refreshProfileSpinner();
+                    updateLastSync();
+                    updatePreview();
+                }
+            });
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -120,6 +129,13 @@ public class WidgetConfigActivity extends AppCompatActivity {
             refreshProfileSpinner();
             updateLastSync();
             updatePreview();
+        });
+
+        Button btnLoginImport = findViewById(R.id.btn_login_import);
+        btnLoginImport.setOnClickListener(v -> {
+            Intent i = new Intent(this, WebImportActivity.class);
+            i.putExtra(WebImportActivity.EXTRA_URL, "https://authedu.mosreg.ru/diary/schedules/day");
+            webImportLauncher.launch(i);
         });
 
         btnSave.setOnClickListener(v -> onSave());

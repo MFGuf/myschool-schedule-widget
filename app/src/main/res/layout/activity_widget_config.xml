@@ -45,6 +45,13 @@
             android:textColor="@color/widget_text_secondary"
             android:textSize="13sp" />
 
+        <Button
+            android:id="@+id/btn_login_import"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Войти в дневник (mosreg) и импортировать" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

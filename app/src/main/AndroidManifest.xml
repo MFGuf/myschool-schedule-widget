@@ -3,6 +3,7 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -38,6 +39,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- WebView login/import for authedu.mosreg.ru -->
+        <activity
+            android:name=".ui.WebImportActivity"
+            android:exported="false"
+            android:label="Вход в дневник" />
 
         <!-- Compact widget (2x2) -->
         <receiver
