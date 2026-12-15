@@ -47,11 +47,14 @@ public class ScheduleImportReceiver extends BroadcastReceiver {
         }
 
         ScheduleRepository repo = new ScheduleRepository(context);
-        repo.saveScheduleJson(json);
-
         String profile = intent.getStringExtra(EXTRA_PROFILE_NAME);
-        if (profile != null && !profile.trim().isEmpty()) {
-            repo.setDefaultProfile(profile.trim());
+        String err = repo.importScheduleText(json, profile);
+        if (err != null) {
+            // fallback: try raw JSON save for backward compat
+            repo.saveScheduleJson(json);
+            if (profile != null && !profile.trim().isEmpty()) {
+                repo.setDefaultProfile(profile.trim());
+            }
         }
 
         Log.i(TAG, "Schedule imported, length=" + json.length());

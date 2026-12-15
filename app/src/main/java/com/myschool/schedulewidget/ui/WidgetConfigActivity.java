@@ -100,6 +100,7 @@ public class WidgetConfigActivity extends AppCompatActivity {
         refreshProfileSpinner();
         updateLastSync();
         updatePreview();
+        handleIncomingShare(intent);
 
         Button btnLoadJson = findViewById(R.id.btn_load_json);
         Button btnLoadSample = findViewById(R.id.btn_load_sample);
@@ -256,23 +257,55 @@ public class WidgetConfigActivity extends AppCompatActivity {
         return v;
     }
 
+    private void handleIncomingShare(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        if (!Intent.ACTION_SEND.equals(action)) return;
+        String shared = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if (shared == null || shared.trim().isEmpty()) {
+            CharSequence cs = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            if (cs != null) shared = cs.toString();
+        }
+        if (shared == null || shared.trim().isEmpty()) return;
+
+        // Show the shared text in preview area immediately
+        textPreview.setText(shared.trim());
+
+        String err = repo.importScheduleText(shared, getSelectedProfile());
+        if (err != null) {
+            Toast.makeText(this, getString(R.string.import_error) + "\n" + err, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Toast.makeText(this, "Расписание импортировано из «Дневника»", Toast.LENGTH_SHORT).show();
+        refreshProfileSpinner();
+        updateLastSync();
+        updatePreview();
+        ScheduleWidgetProvider.refreshAll(this);
+
+        // If launched only as share target (not widget config), close after import
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID && !reconfigure) {
+            // keep screen open so user can see result; don't auto-finish
+        }
+    }
+
     private void onDocumentPicked(@Nullable Uri uri) {
         if (uri == null) return;
         try {
-            String json = readTextFromUri(uri);
-            if (json == null || json.trim().isEmpty()) {
+            String content = readTextFromUri(uri);
+            if (content == null || content.trim().isEmpty()) {
                 Toast.makeText(this, R.string.import_empty, Toast.LENGTH_LONG).show();
                 return;
             }
-            // Basic validation: try to parse
-            ScheduleRepository testRepo = repo;
-            testRepo.saveScheduleJson(json);
-            List<String> names = testRepo.getProfileNames();
-            // If parse yields nothing useful, still saved but warn
+            String err = repo.importScheduleText(content, getSelectedProfile());
+            if (err != null) {
+                Toast.makeText(this, getString(R.string.import_error) + "\n" + err, Toast.LENGTH_LONG).show();
+                return;
+            }
             Toast.makeText(this, R.string.import_success, Toast.LENGTH_SHORT).show();
             refreshProfileSpinner();
             updateLastSync();
             updatePreview();
+            ScheduleWidgetProvider.refreshAll(this);
         } catch (Exception e) {
             Toast.makeText(this, R.string.import_error, Toast.LENGTH_LONG).show();
         }

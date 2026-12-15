@@ -223,6 +223,132 @@ public class ScheduleRepository {
         return names;
     }
 
+    /**
+     * Merges a single parsed day into the stored schedule (default profile).
+     * Creates schedule/profile if missing. Used for "one day share" imports.
+     */
+    public synchronized void mergeDay(ScheduleDay day, String profileName) {
+        if (day == null) return;
+        try {
+            JSONObject root;
+            String json = getScheduleJson();
+            if (json != null && !json.trim().isEmpty()) {
+                try {
+                    root = parseRoot(json);
+                } catch (Exception e) {
+                    root = new JSONObject();
+                }
+            } else {
+                root = new JSONObject();
+            }
+
+            JSONArray profiles = root.optJSONArray("profiles");
+            if (profiles == null) {
+                profiles = new JSONArray();
+                root.put("profiles", profiles);
+            }
+
+            String targetName = (profileName == null || profileName.trim().isEmpty())
+                    ? getDefaultProfile() : profileName.trim();
+            if (targetName.isEmpty()) targetName = "Дневник";
+
+            JSONObject profile = null;
+            for (int i = 0; i < profiles.length(); i++) {
+                JSONObject p = profiles.optJSONObject(i);
+                if (p != null && targetName.equals(p.optString("name", ""))) {
+                    profile = p;
+                    break;
+                }
+            }
+            if (profile == null) {
+                profile = new JSONObject();
+                profile.put("name", targetName);
+                profile.put("days", new JSONArray());
+                profiles.put(profile);
+            }
+
+            JSONArray days = profile.optJSONArray("days");
+            if (days == null) {
+                days = new JSONArray();
+                profile.put("days", days);
+            }
+
+            // Replace existing day with same dayOfWeek
+            JSONArray newDays = new JSONArray();
+            boolean replaced = false;
+            for (int i = 0; i < days.length(); i++) {
+                JSONObject d = days.optJSONObject(i);
+                if (d != null && d.optInt("dayOfWeek", -1) == day.getDayOfWeek()) {
+                    newDays.put(day.toJson());
+                    replaced = true;
+                } else if (d != null) {
+                    newDays.put(d);
+                }
+            }
+            if (!replaced) newDays.put(day.toJson());
+            profile.put("days", newDays);
+
+            saveScheduleJson(root.toString());
+            if (getDefaultProfile().isEmpty()) setDefaultProfile(targetName);
+        } catch (Exception ignored) {
+            // as a fallback, store just this day
+            try {
+                JSONObject root = new JSONObject();
+                JSONArray profiles = new JSONArray();
+                JSONObject profile = new JSONObject();
+                profile.put("name", (profileName == null || profileName.trim().isEmpty()) ? "Дневник" : profileName.trim());
+                JSONArray days = new JSONArray();
+                days.put(day.toJson());
+                profile.put("days", days);
+                profiles.put(profile);
+                root.put("profiles", profiles);
+                saveScheduleJson(root.toString());
+            } catch (Exception ignored2) {
+            }
+        }
+    }
+
+    /**
+     * Imports either JSON schedule or plain-text "Дневник" share.
+     * Returns null on success, or error message.
+     */
+    public synchronized String importScheduleText(String text, String profileName) {
+        if (text == null || text.trim().isEmpty()) return "Пустые данные";
+        String trimmed = text.trim();
+        // Try JSON first
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+            try {
+                // validate by parsing
+                parseRoot(trimmed);
+                saveScheduleJson(trimmed);
+                if (profileName != null && !profileName.trim().isEmpty()) {
+                    setDefaultProfile(profileName.trim());
+                }
+                return null;
+            } catch (Exception e) {
+                // fall through to text parser
+            }
+        }
+        // Try plain text "Моя школа/Дневник" format
+        if (ScheduleTextParser.looksLikeTextSchedule(trimmed)) {
+            ScheduleTextParser.ParseResult r = ScheduleTextParser.parse(trimmed);
+            if (r.isOk()) {
+                mergeDay(r.day, profileName);
+                return null;
+            }
+            return r.error != null ? r.error : "Не удалось разобрать расписание";
+        }
+        // Last attempt: maybe JSON without obvious prefix
+        try {
+            parseRoot(trimmed);
+            saveScheduleJson(trimmed);
+            if (profileName != null && !profileName.trim().isEmpty()) setDefaultProfile(profileName.trim());
+            return null;
+        } catch (Exception e) {
+            return "Неизвестный формат. Ожидается JSON или текст вида \"Расписание на ...\"";
+        }
+    }
+
     // -------------------- Widget config --------------------
 
     public synchronized void saveWidgetConfig(WidgetConfig config) {
