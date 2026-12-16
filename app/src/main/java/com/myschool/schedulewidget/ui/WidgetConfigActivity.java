@@ -72,14 +72,7 @@ public class WidgetConfigActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String[]> openDocumentLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::onDocumentPicked);
 
-    private final ActivityResultLauncher<Intent> webImportLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) {
-                    refreshProfileSpinner();
-                    updateLastSync();
-                    updatePreview();
-                }
-            });
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -112,31 +105,13 @@ public class WidgetConfigActivity extends AppCompatActivity {
         handleIncomingShare(intent);
 
         Button btnLoadJson = findViewById(R.id.btn_load_json);
-        Button btnLoadSample = findViewById(R.id.btn_load_sample);
-
         btnLoadJson.setOnClickListener(v -> openDocumentLauncher.launch(new String[]{
                 "application/json",
+                "text/plain",
                 "text/*",
                 "application/octet-stream",
                 "*/*"
         }));
-
-        btnLoadSample.setOnClickListener(v -> {
-            // Force-load sample (even if data exists, overwrite with sample for demo)
-            repo.saveScheduleJson(buildSampleJson());
-            repo.setDefaultProfile("7А");
-            Toast.makeText(this, R.string.import_success, Toast.LENGTH_SHORT).show();
-            refreshProfileSpinner();
-            updateLastSync();
-            updatePreview();
-        });
-
-        Button btnLoginImport = findViewById(R.id.btn_login_import);
-        btnLoginImport.setOnClickListener(v -> {
-            Intent i = new Intent(this, WebImportActivity.class);
-            i.putExtra(WebImportActivity.EXTRA_URL, "https://authedu.mosreg.ru/diary/schedules/day");
-            webImportLauncher.launch(i);
-        });
 
         btnSave.setOnClickListener(v -> onSave());
     }

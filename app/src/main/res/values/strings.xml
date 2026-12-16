@@ -7,7 +7,7 @@
     <string name="no_lessons_today">Нет уроков на сегодня</string>
     <string name="lessons_finished">Занятия закончились</string>
     <string name="open_settings">Открыть настройки</string>
-    <string name="load_schedule">Загрузить расписание (JSON/текст)</string>
+    <string name="load_schedule">Загрузить расписание из файла</string>
     <string name="load_sample">Загрузить пример</string>
     <string name="save_and_add">Добавить виджет</string>
     <string name="save">Сохранить</string>
@@ -29,7 +29,7 @@
     <string name="import_empty">Файл пустой</string>
     <string name="preview_title">Предпросмотр</string>
     <string name="data_source_title">Источник данных</string>
-    <string name="data_source_hint">Расписание можно импортировать из приложения «Дневник / Моя школа»: нажмите «Поделиться» в расписании дня и выберите это приложение. Также можно загрузить JSON/текстовый файл.</string>
+    <string name="data_source_hint">Загрузите файл с расписанием (текст или JSON). Можно вставить расписание на несколько дней в один файл.</string>
     <string name="no_profiles">Профили не найдены — будет использован профиль по умолчанию</string>
     <string name="widget_added">Виджет добавлен</string>
     <string name="config_saved">Настройки сохранены</string>

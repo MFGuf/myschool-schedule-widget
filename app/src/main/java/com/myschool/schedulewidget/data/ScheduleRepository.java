@@ -333,7 +333,9 @@ public class ScheduleRepository {
         if (ScheduleTextParser.looksLikeTextSchedule(trimmed)) {
             ScheduleTextParser.ParseResult r = ScheduleTextParser.parse(trimmed);
             if (r.isOk()) {
-                mergeDay(r.day, profileName);
+                for (ScheduleDay d : r.days) {
+                    mergeDay(d, profileName);
+                }
                 return null;
             }
             return r.error != null ? r.error : "Не удалось разобрать расписание";
